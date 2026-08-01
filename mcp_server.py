@@ -96,7 +96,7 @@ def get_tools() -> list[dict]:
                     },
                     "model": {
                         "type": "string",
-                        "description": "覆盖默认模型。图生图建议使用 doubao-seedream-5-0-pro-260628",
+                        "description": "覆盖默认模型。通常无需设置: 文生图/图生图默认均使用 doubao-seedream-5.0-lite（Agent Plan），配置标准 API Key 后图生图自动切换 doubao-seedream-5-0-pro-260628",
                     },
                     "size": {
                         "type": "string",
@@ -181,7 +181,7 @@ def get_tools() -> list[dict]:
                     },
                     "model": {
                         "type": "string",
-                        "description": "覆盖默认模型。组图建议使用 doubao-seedream-5-0-260128",
+                        "description": "覆盖默认模型。通常无需设置: 组图默认使用 doubao-seedream-5.0-lite（Agent Plan），配置标准 API Key 后自动切换 doubao-seedream-5-0-pro-260628",
                     },
                     "size": {"type": "string", "enum": ["1K", "2K", "4K"]},
                     "output_format": {"type": "string", "enum": ["png", "jpeg", "webp"]},
@@ -604,10 +604,13 @@ async def main():
     config.ensure_dirs()
 
     print(f"[{SERVER_NAME}] MCP 服务器已启动 v{SERVER_VERSION}", file=sys.stderr)
-    print(f"  文生图模型: {config.IMAGE_MODEL}", file=sys.stderr)
-    print(f"  图生图模型: {config.IMAGE_MODEL_I2I}", file=sys.stderr)
+    if config.has_standard_api():
+        print(f"  文生图模型: {config.IMAGE_MODEL} (Agent Plan)", file=sys.stderr)
+        print(f"  图生图/组图模型: {config.IMAGE_MODEL_I2I} (标准 API)", file=sys.stderr)
+    else:
+        print(f"  文生图/图生图/组图模型: {config.IMAGE_MODEL} (Agent Plan, 支持全部功能)", file=sys.stderr)
     print(f"  风格预设: 16 种", file=sys.stderr)
-    print(f"  工具数量: 12 个 (含图生图、组图生成)", file=sys.stderr)
+    print(f"  工具数量: 14 个 (含图生图、组图生成)", file=sys.stderr)
     print(f"  输出目录: {config.OUTPUT_DIR.absolute()}", file=sys.stderr)
     print(f"  协议版本: {PROTOCOL_VERSION}", file=sys.stderr)
 
