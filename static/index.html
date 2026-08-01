@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二次元美图生成器</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect x="2" y="2" width="24" height="24" rx="6" fill="url(#g)"/>
+                    <path d="M9 18V10L14 14L19 10V18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="28" y2="28">
+                            <stop offset="0" stop-color="#a855f7"/>
+                            <stop offset="1" stop-color="#ec4899"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">二次元美图生成器</span>
+            </div>
+            <span class="badge">doubao-seedream</span>
+        </div>
+        <div class="header-right">
+            <button class="btn-ghost" id="btnHistory" title="历史记录">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+                <span>历史</span>
+            </button>
+            <button class="btn-ghost" id="btnProfile" title="风格配置">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+                <span>风格配置</span>
+            </button>
+            <a class="btn-ghost" href="/docs" target="_blank">API 文档</a>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- 左侧控制面板 -->
+        <section class="panel panel-left">
+            <!-- 生成引擎选择 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">生成引擎</h2>
+                </div>
+                <div class="provider-toggle" id="providerToggle">
+                    <button class="provider-btn active" data-provider="ark">
+                        <span class="provider-name">火山方舟 ARK</span>
+                        <span class="provider-tag">doubao-seedream</span>
+                    </button>
+                    <button class="provider-btn" data-provider="agnes">
+                        <span class="provider-name">Agnes Image</span>
+                        <span class="provider-tag">2.1 Flash</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 风格选择 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">风格预设</h2>
+                    <select id="categoryFilter" class="select-sm">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+                <div id="styleGrid" class="style-grid"></div>
+            </div>
+
+            <!-- 提示词输入 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">提示词</h2>
+                    <button class="btn-link" id="btnExample">填入示例</button>
+                </div>
+                <textarea id="promptInput" class="prompt-input" rows="4"
+                    placeholder="描述你想要的画面... 例如：银发少女站在星空下，手持发光法杖"></textarea>
+                <div class="prompt-tools">
+                    <button class="btn-link" id="btnPreview">预览完整提示词</button>
+                    <span id="promptCount" class="char-count">0 字</span>
+                </div>
+            </div>
+
+            <!-- 参考图片 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">参考图片 <span class="ref-count-badge" id="refCountBadge">0</span></h2>
+                    <span class="ref-hint">可选 · 最多14张</span>
+                </div>
+                <div id="refUploadArea" class="ref-upload-area">
+                    <div class="ref-upload-placeholder">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <span>拖拽图片到此处或点击上传</span>
+                    </div>
+                    <input type="file" id="refFileInput" class="ref-file-input" accept="image/*" multiple>
+                </div>
+                <div class="ref-url-row">
+                    <input type="text" id="refUrlInput" class="input ref-url-input" placeholder="或粘贴图片URL...">
+                    <button class="btn-secondary btn-ref-add" id="btnAddUrl">添加</button>
+                </div>
+                <div id="refThumbnails" class="ref-thumbnails hidden"></div>
+            </div>
+
+            <!-- 生成模式 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">生成模式</h2>
+                </div>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="single" id="modeSingle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                        <span>单图生成</span>
+                    </button>
+                    <button class="mode-btn" data-mode="sequence" id="modeSequence">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>组图生成</span>
+                    </button>
+                </div>
+                <div id="sequenceSettings" class="sequence-settings hidden">
+                    <div class="form-row">
+                        <label class="form-label">组图数量 <span class="ref-max-hint" id="maxImagesHint">(参考图+生成图 ≤ 15)</span></label>
+                        <input type="number" id="maxImagesInput" class="input" value="3" min="1" max="15">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 高级设置 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">高级设置</h2>
+                    <button class="btn-link" id="btnToggleAdvanced">展开</button>
+                </div>
+                <div id="advancedSettings" class="advanced-settings hidden">
+                    <div class="form-row">
+                        <label class="form-label">构图</label>
+                        <select id="compositionSelect" class="select">
+                            <option value="">默认</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">光线</label>
+                        <select id="lightingSelect" class="select">
+                            <option value="">默认</option>
+                        </select>
+                    </div>
+                    <div class="form-row agnes-only hidden">
+                        <label class="form-label">宽高比 (Agnes)</label>
+                        <select id="ratioSelect" class="select">
+                            <option value="">默认 1:1</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">尺寸</label>
+                        <select id="sizeSelect" class="select">
+                            <option value="">风格推荐</option>
+                            <option value="1K">1K</option>
+                            <option value="2K" selected>2K</option>
+                            <option value="3K" class="agnes-only-opt">3K</option>
+                            <option value="4K">4K</option>
+                        </select>
+                    </div>
+                    <div class="form-row ark-only">
+                        <label class="form-label">格式</label>
+                        <select id="formatSelect" class="select">
+                            <option value="png" selected>PNG</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="webp">WebP</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">自定义后缀</label>
+                        <input type="text" id="customSuffix" class="input" placeholder="追加自定义风格描述...">
+                    </div>
+                    <div class="form-row form-row-inline">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="qualityBoost" checked>
+                            <span>质量增强</span>
+                        </label>
+                        <label class="checkbox-label ark-only">
+                            <input type="checkbox" id="watermark">
+                            <span>添加水印</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 生成按钮 -->
+            <div class="generate-actions">
+                <button class="btn-primary btn-generate" id="btnGenerate">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+                    <span id="generateBtnText">生成图片</span>
+                </button>
+                <button class="btn-secondary" id="btnBatch">批量生成 (4张)</button>
+            </div>
+        </section>
+
+        <!-- 右侧预览区 -->
+        <section class="panel panel-right">
+            <div id="previewArea" class="preview-area">
+                <div class="preview-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="9" cy="9" r="2"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    <p>输入提示词，选择风格，开始创作</p>
+                </div>
+            </div>
+
+            <!-- 组图结果 -->
+            <div id="sequenceResults" class="sequence-results hidden">
+                <div class="sequence-header">
+                    <h3 class="sequence-title">组图结果</h3>
+                    <span id="sequenceMeta" class="sequence-meta"></span>
+                </div>
+                <div id="sequenceGrid" class="sequence-grid"></div>
+            </div>
+
+            <!-- 批量结果 -->
+            <div id="batchResults" class="batch-results hidden"></div>
+        </section>
+    </main>
+
+    <!-- 提示词预览弹窗 -->
+    <div id="promptModal" class="modal hidden">
+        <div class="modal-overlay" data-close></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>完整提示词预览</h3>
+                <button class="btn-icon" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="promptPreviewText" class="prompt-preview"></pre>
+                <button class="btn-secondary btn-copy" id="btnCopyPrompt">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录弹窗 -->
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-overlay" data-close></div>
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>生成历史</h3>
+                <div>
+                    <button class="btn-link btn-danger" id="btnClearHistory">清空全部</button>
+                    <button class="btn-icon" data-close>&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 风格配置弹窗 -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-overlay" data-close></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>风格配置文件</h3>
+                <button class="btn-icon" data-close>&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="profile-hint">保存当前风格设置，确保多张图片风格一致。复制配置 JSON 后可在 MCP 调用中使用。</p>
+                <div class="form-row">
+                    <label class="form-label">配置名称</label>
+                    <input type="text" id="profileName" class="input" placeholder="例如：我的赛博朋克系列">
+                </div>
+                <pre id="profileJson" class="profile-json"></pre>
+                <div class="profile-actions">
+                    <button class="btn-primary" id="btnCreateProfile">生成配置</button>
+                    <button class="btn-secondary btn-copy" id="btnCopyProfile">复制 JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片大图查看 -->
+    <div id="imageModal" class="modal image-modal hidden">
+        <div class="modal-overlay" data-close></div>
+        <img id="modalImage" class="modal-image" src="" alt="">
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- 加载动画 -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">正在生成图片...</p>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

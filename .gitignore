@@ -1,0 +1,19 @@
+# 敏感配置（真实 API Key）
+.env
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 运行产物（生成图片、上传文件、历史记录）
+output/
+data/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
