@@ -436,10 +436,15 @@ def main():
 
     try:
         config.validate()
-        print(f"  Agent Plan API Key: {config.AGENT_API_KEY[:8]}****" if config.AGENT_API_KEY else "  [未配置] Agent Plan API Key")
-        print(f"  标准 API Key: {config.ARK_API_KEY[:8]}****" if config.ARK_API_KEY else "  [未配置] 标准 API Key (图生图/组图需要)")
-        print(f"  文生图模型: {config.IMAGE_MODEL}")
-        print(f"  图生图模型: {config.IMAGE_MODEL_I2I}")
+        if config.has_standard_api():
+            print(f"  Agent Plan API Key: {config.AGENT_API_KEY[:8]}****" if config.AGENT_API_KEY else "  [未配置] Agent Plan API Key")
+            print(f"  标准 API Key: {config.ARK_API_KEY[:8]}****")
+            print(f"  文生图模型: {config.IMAGE_MODEL} (Agent Plan)")
+            print(f"  图生图/组图模型: {config.IMAGE_MODEL_I2I} (标准 API)")
+        else:
+            print(f"  Agent Plan API Key: {config.AGENT_API_KEY[:8]}****" if config.AGENT_API_KEY else "  [未配置] Agent Plan API Key")
+            print("  [未配置] 标准 API Key (可选, 图生图/组图由 Agent Plan 覆盖)")
+            print(f"  文生图/图生图/组图模型: {config.IMAGE_MODEL} (Agent Plan, 支持全部功能)")
     except ValueError as e:
         print(f"\n  [警告] {e}")
         print("  Web UI 可访问，但图片生成功能不可用。\n")

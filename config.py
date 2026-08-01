@@ -43,6 +43,17 @@ class Config:
     STATIC_DIR: Path = BASE_DIR / "static"
     HISTORY_FILE: Path = BASE_DIR / "data" / "history.json"
 
+    _PLACEHOLDER_HINTS = ("your_", "your-", "xxx", "placeholder", "change_me", "example")
+
+    @classmethod
+    def _is_valid_key(cls, value: str) -> bool:
+        """API Key 是否真实有效（过滤空值与示例占位符，如 your_xxx_here）"""
+        value = value.strip()
+        if not value:
+            return False
+        lower = value.lower()
+        return not any(hint in lower for hint in cls._PLACEHOLDER_HINTS)
+
     @classmethod
     def ensure_dirs(cls):
         cls.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -51,22 +62,24 @@ class Config:
 
     @classmethod
     def validate(cls):
-        if not cls.AGENT_API_KEY and not cls.ARK_API_KEY and not cls.AGNES_API_KEY:
+        if not any(cls._is_valid_key(k) for k in (cls.AGENT_API_KEY, cls.ARK_API_KEY, cls.AGNES_API_KEY)):
             raise ValueError(
                 "未配置任何 API Key，请在 .env 文件中配置以下任一:\n"
-                "  AGENT_API_KEY (火山方舟 Agent Plan, 文生图)\n"
-                "  ARK_API_KEY (火山方舟标准 API, 图生图/组图)\n"
+                "  AGENT_API_KEY (火山方舟 Agent Plan, 文生图/图生图/组图)\n"
+                "  ARK_API_KEY (火山方舟标准 API, 可选: 图生图/组图升级 pro 模型)\n"
                 "  AGNES_API_KEY (Agnes Image 2.1 Flash, 文生图/图生图)"
             )
 
     @classmethod
     def has_agnes(cls) -> bool:
-        return bool(cls.AGNES_API_KEY)
+        return cls._is_valid_key(cls.AGNES_API_KEY)
 
     @classmethod
     def get_api_key(cls, use_standard: bool = False) -> str:
         if use_standard:
-            return cls.ARK_API_KEY or cls.AGENT_API_KEY
+            if cls._is_valid_key(cls.ARK_API_KEY):
+                return cls.ARK_API_KEY
+            return cls.AGENT_API_KEY
         return cls.AGENT_API_KEY or cls.ARK_API_KEY
 
     @classmethod
@@ -77,7 +90,7 @@ class Config:
 
     @classmethod
     def has_standard_api(cls) -> bool:
-        return bool(cls.ARK_API_KEY)
+        return cls._is_valid_key(cls.ARK_API_KEY)
 
 
 config = Config()
